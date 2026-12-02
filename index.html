@@ -1,493 +1,249 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les Six Portes de l'Abîme — Spectacle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Senet — Plateau de projection</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100%; height: 100%;
-    overflow: hidden;
-    background: #070506;
-    color: #efe4ce;
-    font-family: "Crimson Text", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    user-select: none;
-  }
+:root{
+  --bg:#120d08;
+  --cell:#e8d5b0;
+  --cell-alt:#dec596;
+  --ink:#241608;
+  --gold:#d4a338;
+  --gold-bright:#ffd166;
+  --text:#f5ead6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 35%, #24180d 0%, var(--bg) 80%);color:var(--text);font-family:Georgia,'Times New Roman',serif;overflow:hidden;user-select:none}
+#wrap{height:100%;display:flex;align-items:center;justify-content:center;padding:2vh 2vw}
 
-  /* Fond donjon ancien / creepy */
-  .dungeon-bg {
-    position: fixed; inset: 0; z-index: 0;
-    background:
-      radial-gradient(circle at 50% 35%, rgba(46, 28, 24, 0.55) 0%, rgba(15, 10, 11, 0.92) 62%, #050304 100%),
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 28px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 2px, transparent 2px, transparent 64px);
-  }
-  .vignette {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none;
-    background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.88) 100%);
-  }
+/* Plateau de Senet 3x5 plein format */
+#board-frame{
+  position:relative;
+  padding:min(2vw,3vh);
+  background:linear-gradient(145deg,#4e351c,#23160a);
+  border:3px solid var(--gold);
+  border-radius:1.4vw;
+  box-shadow:0 28px 70px rgba(0,0,0,.9), inset 0 0 0 2px rgba(255,209,102,.25);
+}
+#grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:min(1vw,1.6vh);
+  width:min(92vw,148vh);
+}
+.c{
+  position:relative;
+  aspect-ratio:1.15/1;
+  background:linear-gradient(160deg,var(--cell),var(--cell-alt));
+  border:2px solid #7d5b32;
+  border-radius:.7vw;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink);
+  cursor:pointer;
+  transition:transform .2s, background .25s, box-shadow .25s;
+}
+.c:hover{transform:translateY(-2px)}
+.c.s{
+  background:linear-gradient(160deg,#f7ebd2,#e7cf9b);
+  border-color:var(--gold);
+  box-shadow:inset 0 0 0 2px rgba(212,163,56,.5);
+}
+.c .num{
+  position:absolute;
+  left:.75vw;
+  top:.45vw;
+  font:700 min(1.4vw,2.3vh) system-ui,sans-serif;
+  color:#6e502c;
+}
+.c.s .num{color:#9a6700;font-weight:800}
+.c .dir{
+  position:absolute;
+  right:.75vw;
+  bottom:.45vw;
+  font:700 min(1.4vw,2.3vh) system-ui,sans-serif;
+  color:rgba(110,80,44,.6);
+}
+.c .val{
+  font:700 min(5.4vw,8.8vh) Georgia,serif;
+  line-height:1;
+  z-index:2;
+}
+.c .glyph{
+  position:absolute;
+  bottom:.5vw;
+  font-size:min(1.7vw,2.8vh);
+  color:#8c5a2b;
+  opacity:.9;
+}
+.c.special{background:linear-gradient(160deg,#e4c794,#cfa568)}
+.c.v{
+  background:linear-gradient(160deg,#fff3d1,#f3d48b);
+  border-color:#d48806;
+}
+.c.f{
+  background:linear-gradient(160deg,#ffe082,#ffb703);
+  border-color:#fff3b0;
+  animation:pulse 1s infinite alternate;
+  z-index:4;
+}
+@keyframes pulse{to{transform:scale(1.06);box-shadow:0 0 28px rgba(255,209,102,.9)}}
 
-  /* Écran 1 : Choix des 6 portes */
-  #doors-screen {
-    position: relative; z-index: 2;
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
-    padding: 4vh 5vw;
-  }
-  .title-block {
-    text-align: center;
-    margin-bottom: 5vh;
-  }
-  .title-block h1 {
-    font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    font-size: clamp(24px, 4.2vh, 48px);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #c89d5c;
-    text-shadow: 0 3px 18px rgba(0,0,0,0.95), 0 0 30px rgba(139, 32, 32, 0.35);
-    font-weight: 700;
-  }
-  .title-block p {
-    margin-top: 1.2vh;
-    font-size: clamp(13px, 2vh, 21px);
-    font-style: italic;
-    letter-spacing: 0.08em;
-    color: #9b8870;
-  }
+/* Contrôles masqués par défaut (touche H pour afficher) */
+#ctl{position:fixed;left:1.2vw;bottom:1.2vh;opacity:.92;z-index:10;display:none}
+#ctl button{font:500 13px system-ui,sans-serif;padding:6px 11px;margin-right:6px;background:#24180d;color:var(--text);border:1px solid #6e502c;border-radius:6px;cursor:pointer}
+#ctl button:hover{border-color:var(--gold-bright);color:var(--gold-bright)}
+body.show-ctl #ctl{display:block}
+</style></head><body>
+<div id="wrap">
+  <div id="board-frame">
+    <div id="grid" role="grid" aria-label="Plateau de Senet de 15 cases"></div>
+  </div>
+</div>
 
-  .doors-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(210px, 27vw));
-    gap: 3.4vh 3vw;
-    width: 100%;
-    max-width: 1180px;
-    justify-content: center;
-  }
+<video id="bgm" preload="metadata" loop playsinline style="display:none">
+  <source src="The Sixth Station Spirited Away.mp4" type="video/mp4">
+</video>
 
-  /* Boutons de portes : pierre sombre craquelée */
-  .door-btn {
-    position: relative;
-    height: 24vh;
-    min-height: 145px;
-    max-height: 230px;
-    border: 2px solid #3c2f26;
-    border-radius: 14px 14px 4px 4px;
-    cursor: pointer;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: #e6d5b8;
-    background:
-      radial-gradient(circle at 30% 25%, #2b2320 0%, #171211 58%, #0d0a0a 100%);
-    box-shadow:
-      inset 0 0 26px rgba(0,0,0,0.92),
-      inset 0 2px 0 rgba(201, 154, 91, 0.14),
-      0 10px 26px rgba(0,0,0,0.85);
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-  }
-
-  /* Texture de craquelures SVG superposée */
-  .door-btn::before {
-    content: "";
-    position: absolute; inset: 0;
-    opacity: 0.55;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220' viewBox='0 0 300 220'%3E%3Cg fill='none' stroke='%23050404' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M18 0 L34 38 L22 72 L46 112 L30 156 L52 220'/%3E%3Cpath d='M34 38 L68 54 L94 44'/%3E%3Cpath d='M22 72 L0 88'/%3E%3Cpath d='M46 112 L84 126 L108 114 L132 136'/%3E%3Cpath d='M265 0 L248 44 L268 86 L242 134 L258 182 L240 220'/%3E%3Cpath d='M248 44 L212 62 L188 52'/%3E%3Cpath d='M242 134 L204 148 L178 136'/%3E%3Cpath d='M138 0 L152 28 L142 56'/%3E%3Cpath d='M156 220 L144 186 L162 158'/%3E%3C/g%3E%3Cg fill='none' stroke='%23634c38' stroke-opacity='0.22' stroke-width='0.9'%3E%3Cpath d='M19 1 L35 39 L23 73 L47 113 L31 157 L53 220'/%3E%3Cpath d='M266 1 L249 45 L269 87 L243 135 L259 183 L241 220'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: cover;
-    mix-blend-mode: multiply;
-  }
-
-  /* Lueur de braise / rune au survol */
-  .door-btn::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(168, 42, 34, 0.22), transparent 72%);
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    pointer-events: none;
-  }
-
-  .door-btn:hover, .door-btn:focus-visible {
-    transform: translateY(-4px) scale(1.02);
-    border-color: #9e6b3b;
-    box-shadow:
-      inset 0 0 22px rgba(120, 20, 20, 0.55),
-      0 14px 32px rgba(0, 0, 0, 0.95),
-      0 0 22px rgba(155, 45, 35, 0.35);
-    outline: none;
-  }
-  .door-btn:hover::after { opacity: 1; }
-  .door-btn:active { transform: scale(0.99); }
-
-  .door-num {
-    font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    position: relative; z-index: 1;
-    font-size: clamp(20px, 3.1vh, 34px);
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #d4a663;
-    text-shadow: 0 2px 10px #000, 0 0 12px rgba(0,0,0,0.9);
-  }
-  .door-sub {
-    position: relative; z-index: 1;
-    margin-top: 1vh;
-    font-size: clamp(11px, 1.55vh, 16px);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #7c6b58;
-  }
-
-  /* Écran 2 : Combat / Attaques du monstre */
-  #battle-screen {
-    display: none;
-    position: fixed; inset: 0; z-index: 5;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 10vh 7vw 8vh;
-    cursor: pointer;
-    background: radial-gradient(circle at 50% 42%, #1e1012 0%, #0e0708 68%, #040203 100%);
-  }
-  #battle-screen.active { display: flex; }
-
-  .monster-bg {
-    position: fixed; inset: 0; z-index: 0;
-    width: 100%; height: 100%;
-    object-fit: contain;
-    opacity: 0.28;
-    filter: contrast(1.12) saturate(0.85) drop-shadow(0 0 35px rgba(0,0,0,0.95));
-    pointer-events: none;
-    transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
-  }
-  #battle-screen.final-stage .monster-bg {
-    opacity: 0.92;
-    filter: contrast(1.08) saturate(1) drop-shadow(0 0 45px rgba(0,0,0,0.98));
-    transform: scale(1.02);
-  }
-  #battle-screen.final-stage .battle-vignette {
-    background: radial-gradient(circle at center, transparent 48%, rgba(0,0,0,0.78) 100%);
-  }
-
-  .battle-vignette {
-    position: fixed; inset: 0; z-index: 1; pointer-events: none;
-    background: radial-gradient(circle at center, rgba(10,5,6,0.18) 30%, rgba(0,0,0,0.86) 100%);
-  }
-
-  .battle-header {
-    position: fixed; top: 3vh; left: 0; right: 0; z-index: 2;
-    text-align: center;
-    pointer-events: none;
-  }
-  .monster-name {
-    font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    font-size: clamp(20px, 3.3vh, 38px);
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #cfa05e;
-    text-shadow: 0 3px 14px #000, 0 0 24px rgba(130, 25, 25, 0.55);
-  }
-  .attack-label {
-    margin-top: 0.6vh;
-    font-size: clamp(13px, 1.9vh, 21px);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #a88b68;
-    text-shadow: 0 2px 8px #000;
-  }
-
-  .numbers-display {
-    position: relative; z-index: 2;
-    font-family: "Crimson Text", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    font-size: clamp(26px, 5.6vh, 62px);
-    font-weight: 600;
-    line-height: 1.68;
-    text-align: center;
-    letter-spacing: 0.03em;
-    color: #f8efe0;
-    text-shadow:
-      0 3px 16px rgba(0, 0, 0, 0.98),
-      0 0 4px #000,
-      0 0 28px rgba(0, 0, 0, 0.9);
-    max-width: 88vw;
-  }
-
-  .battle-footer {
-    position: fixed; bottom: 2.5vh; left: 2.6vw; right: 2.6vw; z-index: 3;
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: clamp(12px, 1.9vh, 20px);
-    color: #9c7a50;
-    letter-spacing: 0.08em;
-  }
-  .back-btn {
-    background: rgba(18, 12, 12, 0.72);
-    border: 1px solid #4a3728;
-    color: #b8956a;
-    padding: 0.7vh 1.3vw;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: clamp(11px, 1.6vh, 17px);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .back-btn:hover {
-    border-color: #c89d5c;
-    color: #f3e6cf;
-  }
-
-  .audio-ctrl {
-    position: fixed; top: 2vh; right: 2vw; z-index: 10;
-    background: rgba(18, 12, 12, 0.72);
-    border: 1px solid #4a3728;
-    color: #b8956a;
-    padding: 0.6vh 1vw;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: clamp(11px, 1.5vh, 16px);
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .audio-ctrl:hover { border-color: #c89d5c; color: #f3e6cf; }
-  .fs-hint {
-    position: fixed; bottom: 1.8vh; right: 2vw; z-index: 3;
-    font-size: 1.5vh;
-    letter-spacing: 0.1em;
-    color: #5a4c3e;
-  }
-  
-  #battle-screen.pause-stage {
-    background: radial-gradient(circle at 50% 45%, #0b111c 0%, #05080f 65%, #020306 100%);
-  }
-  #battle-screen.pause-stage .monster-bg {
-    opacity: 0.08;
-    filter: grayscale(0.7) brightness(0.6) blur(2px);
-    transform: scale(0.98);
-  }
-  #battle-screen.pause-stage .battle-vignette {
-    background: radial-gradient(circle at center, rgba(4, 8, 16, 0.35) 20%, rgba(0, 0, 0, 0.94) 100%);
-  }
-  .pause-message {
-    display: none;
-    position: relative; z-index: 2;
-    text-align: center;
-    max-width: 76vw;
-  }
-  #battle-screen.pause-stage .pause-message {
-    display: block;
-    animation: fadeBreath 2.6s ease-in-out infinite alternate;
-  }
-  .pause-message .pause-title {
-    font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    font-size: clamp(20px, 3.2vh, 36px);
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: #5c7391;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.95);
-  }
-  .pause-message .pause-sub {
-    margin-top: 1.4vh;
-    font-size: clamp(14px, 2.1vh, 22px);
-    font-style: italic;
-    letter-spacing: 0.08em;
-    color: #3f5169;
-  }
-  @keyframes fadeBreath {
-    from { opacity: 0.55; }
-    to { opacity: 0.95; }
-  }
-  
-</style>
-</head>
-<body>
-  <audio id="bgm" src="Shadowfell Combat Dark Combat Music.aac" autoplay loop preload="auto"></audio>
-  <div class="dungeon-bg"></div>
-  <div class="vignette"></div>
-
-  <button class="audio-ctrl" id="audio-btn" title="Couper / relancer la musique (M)">🔊 Musique</button>
-  <!-- ÉCRAN 1 : CHOIX DE LA PORTE -->
-  <main id="doors-screen">
-    <div class="doors-grid" id="doors-grid"></div>
-    <div class="fs-hint">F : Plein écran · Échap : Retour aux portes</div>
-  </main>
-
-  <!-- ÉCRAN 2 : ATTAQUES DU MONSTRE -->
-  <section id="battle-screen">
-    <img id="monster-img" class="monster-bg" src="" alt="">
-    <div class="battle-vignette"></div>
-    <div class="battle-header">
-      <div class="monster-name" id="monster-name"></div>
-      <div class="attack-label" id="attack-label"></div>
-    </div>
-    <div class="numbers-display" id="numbers-display"></div>
-	<div class="pause-message" id="pause-message">
-    </div>
-    <div class="battle-footer">
-      <button class="back-btn" id="back-btn">← Portes</button>
-      <div id="attack-counter"></div>
-    </div>
-  </section>
+<div id="ctl">
+  <button data-a="all">▶ Les 4 chemins (Espace)</button>
+  <button data-a="music">♪ Musique (M)</button>
+  <button data-a="clr">Effacer (Échap)</button>
+  <button data-a="fs">Plein écran (F)</button>
+  <button data-a="hide">Masquer (H)</button>
+</div>
 
 <script>
-const SERIES = [{"door": 1, "series": "Série 1", "monster": "Cthulhu", "img": "cthulhu.jpg", "nums": [[23, 72, 60, 79, 51, 73, 11, 59, 100, 48, 32, 90, 63, 17, 22, 34, 45, 28, 3, 97, 20, 76, 36, 42, 86, 57, 66, 89, 83, 70, 12, 62, 18, 1, 7, 84, 95, 53, 99, 87, 41, 15, 94, 14], [21, 45, 13, 35, 71, 50, 43, 68, 10, 55, 49, 73, 84, 20, 74, 80, 98, 11, 23, 95, 15, 62, 52, 96, 4, 83, 65, 81, 93, 31, 66, 77, 53, 24, 40, 100, 42, 39, 63, 5, 92, 1], [74, 9, 57, 99, 86, 42, 67, 77, 72, 38, 23, 41, 35, 63, 28, 54, 70, 25, 20, 83, 49, 21, 97, 17, 31, 87, 95, 69, 82, 92, 93, 37, 5, 12, 50, 14, 27, 56, 8, 11, 4, 59, 78, 66, 80], [35, 61, 77, 64, 17, 19, 81, 84, 55, 89, 47, 79, 22, 48, 82, 58, 29, 54, 43, 45, 62, 66, 71, 91, 59, 5, 2, 51, 68, 72, 6, 98, 13, 92, 24, 42, 14, 96, 50, 30, 8, 16], [22, 96, 84, 74, 8, 31, 61, 26, 24, 58, 85, 68, 89, 100, 63, 54, 20, 34, 3, 78, 14, 48, 16, 65, 92, 49, 67, 81, 29, 39, 53, 76, 97], [71, 62, 11, 85, 56, 22, 38, 57, 44, 47, 61, 50, 42, 80, 23, 54, 20, 49, 7, 64, 3, 68, 16, 28, 94, 34, 59, 1, 27, 83, 95, 6, 18, 79, 14, 13, 36, 10, 31, 86, 92, 75, 33], [50, 75, 53, 20, 37, 8, 5, 31, 68, 84, 66, 52, 18, 38, 88, 1, 45, 85, 78, 77, 44, 30, 25, 89, 61, 10, 48, 60, 81, 26, 40, 82], [51, 93, 57, 31, 63, 55, 83, 76, 91, 10, 82, 47, 7, 65, 12, 45, 38, 48, 1, 90, 2, 80, 73, 35, 70, 9, 32, 15, 4, 58, 27, 18, 26, 43, 96, 98, 77, 95], [83, 93, 49, 45, 40, 27, 15, 76, 73, 7, 80, 56, 11, 21, 69, 39, 19, 36, 22, 67, 25, 34, 61, 6, 46, 17, 87, 64, 33, 51, 62, 75, 1, 91, 43, 100, 42, 94, 48, 88], [44, 73, 33, 47, 97, 3, 90, 22, 57, 63, 50, 100, 52, 4, 87, 35, 68, 94, 43, 39, 21, 46, 40, 76, 54, 61, 70, 26, 37, 93, 64, 10, 55, 25, 17, 58, 86, 14, 99, 81, 71, 80, 9]]}, {"door": 2, "series": "Série 2", "monster": "Mind Flayer", "img": "mind flyer.jpg", "nums": [[2, 92, 40, 82, 73, 33, 14, 75, 34, 77, 89, 12, 4, 100, 30, 42, 99, 9, 70, 8, 23, 37, 44, 83, 26, 6, 97, 85, 18, 1, 72, 3, 62, 94, 96, 68, 7, 15, 11, 29, 22, 19], [52, 98, 61, 42, 26, 48, 24, 76, 37, 9, 29, 39, 8, 33, 59, 97, 71, 19, 85, 27, 64, 45, 83, 30, 81, 12, 35, 74, 6, 50, 41, 5, 44, 57, 32, 11, 90, 86, 17, 22, 56, 80, 89, 93, 68, 66], [51, 3, 62, 45, 70, 32, 83, 5, 74, 7, 21, 43, 30, 73, 63, 64, 55, 8, 15, 28, 13, 71, 10, 12, 6, 47, 67, 26, 16, 82, 20, 54, 77, 17, 66, 58, 86, 60, 96, 24, 68, 78, 100, 11, 99], [78, 49, 58, 96, 18, 21, 5, 72, 10, 3, 70, 60, 9, 47, 46, 87, 63, 90, 14, 31, 25, 52, 6, 35, 65, 66, 24, 93, 74, 7, 54, 13, 51, 38, 22, 79, 41, 91, 19, 61, 83, 34, 12, 68], [100, 69, 17, 7, 57, 95, 15, 42, 27, 40, 55, 63, 35, 9, 3, 36, 50, 80, 76, 67, 82, 2, 84, 61, 78, 6, 39, 74, 92, 66, 60, 98, 88, 14, 25, 18, 32], [2, 56, 57, 4, 82, 50, 77, 45, 36, 49, 25, 27, 68, 35, 92, 13, 28, 17, 53, 94, 31, 97, 16, 20, 5, 43, 24, 83, 75, 46, 38, 70, 62, 10, 1, 39, 89, 32, 73, 41, 72, 52, 59, 48, 85, 21], [96, 64, 74, 77, 1, 40, 15, 5, 46, 56, 10, 28, 53, 62, 73, 50, 31, 97, 65, 51, 37, 58, 76, 80, 14, 18, 19, 91, 82, 70, 67, 99, 8, 24, 90, 47, 43, 36, 23, 21, 60, 87, 39], [61, 73, 7, 63, 92, 100, 13, 19, 29, 9, 21, 77, 12, 16, 96, 5, 15, 62, 48, 99, 25, 75, 51, 72, 79, 88, 66, 54, 67, 10, 94, 55, 89, 47, 17, 24, 41, 20, 32, 65, 33, 69, 27, 70], [5, 8, 95, 55, 100, 31, 14, 37, 27, 89, 29, 11, 85, 47, 79, 7, 87, 36, 3, 69, 16, 26, 99, 97, 67, 34, 73, 76, 50, 58, 53, 81, 19, 23, 75, 82, 49, 63, 64, 61, 46, 21], [100, 47, 80, 36, 75, 55, 96, 76, 62, 27, 31, 81, 35, 85, 3, 6, 28, 9, 71, 18, 65, 84, 13, 54, 17, 25, 11, 58, 68, 23, 14, 72, 5, 69, 61, 51, 64, 22, 16, 99, 8, 10, 38, 39, 20, 60]]}, {"door": 3, "series": "Série 3", "monster": "Nyarlathotep", "img": "nyarlathotep.jpg", "nums": [[79, 94, 100, 40, 57, 45, 11, 75, 20, 98, 28, 89, 39, 93, 27, 73, 68, 21, 15, 53, 10, 24, 60, 71, 64, 6, 67, 78, 96, 35, 46, 1, 65, 42, 56, 49, 82, 13, 87], [35, 83, 61, 33, 28, 95, 100, 91, 65, 85, 42, 62, 14, 50, 40, 47, 56, 20, 74, 19, 32, 37, 29, 16, 55, 80, 68, 10, 97, 94, 38, 45, 12, 67, 49, 8, 92, 27, 64, 86, 6, 71, 17, 78, 3, 22], [12, 84, 23, 73, 66, 31, 15, 99, 48, 1, 11, 33, 88, 30, 94, 5, 9, 34, 38, 62, 52, 55, 91, 37, 19, 77, 65, 70, 95, 80, 85, 98, 8, 92, 63, 41, 2, 16, 40, 74, 87, 81, 59], [23, 16, 14, 59, 20, 1, 19, 11, 58, 72, 7, 5, 49, 80, 84, 91, 17, 8, 100, 76, 83, 67, 46, 27, 33, 66, 73, 45, 4, 88, 30, 77, 24, 48, 2, 62, 55], [40, 97, 51, 43, 73, 77, 90, 13, 76, 93, 45, 36, 99, 62, 12, 31, 18, 59, 30, 58, 25, 46, 34, 49, 15, 22, 3, 52, 37, 10, 55, 28, 9, 48, 33, 26, 27, 96, 21, 67, 86, 6, 17], [28, 22, 29, 99, 53, 18, 85, 83, 75, 40, 72, 71, 97, 86, 61, 74, 47, 68, 38, 49, 3, 12, 10, 44, 79, 31, 26, 50, 32, 63, 88, 36, 5, 90, 67, 42, 14, 15], [57, 47, 97, 60, 29, 96, 69, 41, 50, 15, 38, 42, 46, 61, 17, 56, 35, 6, 44, 13, 25, 70, 86, 99, 12, 83, 39, 91, 33, 3, 32, 88, 63, 30, 53, 93, 64, 9, 66, 10, 72, 84, 54, 90, 80, 27], [96, 35, 39, 60, 79, 53, 11, 87, 84, 93, 5, 66, 33, 50, 13, 43, 65, 48, 56, 3, 28, 9, 36, 89, 74, 41, 6, 86, 32, 47, 57, 8, 80, 31, 29, 18, 37, 17, 21, 90, 45, 62], [49, 66, 65, 59, 17, 78, 27, 41, 35, 21, 38, 97, 100, 71, 26, 30, 99, 29, 45, 93, 55, 82, 34, 22, 32, 58, 4, 54, 81, 7, 39, 42, 2, 90, 72, 96, 86, 75, 18, 68, 44, 1, 48], [29, 2, 4, 85, 74, 73, 47, 51, 83, 76, 93, 6, 100, 9, 69, 22, 58, 68, 21, 35, 26, 1, 44, 46, 57, 28, 31, 10, 16, 92, 39, 79, 64, 38]]}, {"door": 4, "series": "Série 4", "monster": "Shub-Niggurath", "img": "shub niggurath.jpg", "nums": [[75, 97, 32, 6, 60, 29, 72, 33, 18, 15, 24, 25, 88, 57, 45, 35, 38, 51, 21, 5, 91, 84, 73, 81, 90, 14, 76, 20, 53, 66, 67, 82, 37, 86, 99, 10, 70, 46, 69, 3], [85, 89, 39, 54, 66, 29, 88, 57, 11, 30, 95, 21, 8, 12, 55, 72, 92, 17, 86, 26, 43, 15, 68, 47, 34, 14, 40, 5, 62, 37, 3, 42, 1, 82, 61, 27], [44, 62, 34, 48, 80, 53, 4, 66, 73, 78, 20, 93, 1, 72, 45, 22, 84, 19, 100, 97, 10, 58, 96, 36, 55, 76, 59, 81, 2, 5, 56, 27, 30, 11, 64, 41, 8, 92, 75, 23, 68, 7, 69, 83, 37, 33], [19, 98, 57, 43, 53, 71, 36, 2, 46, 13, 30, 9, 21, 64, 54, 66, 58, 41, 95, 4, 6, 38, 77, 79, 39, 49, 94, 33, 18, 91], [64, 58, 95, 76, 8, 33, 36, 96, 72, 27, 20, 77, 83, 14, 6, 100, 93, 52, 3, 92, 21, 53, 5, 16, 79, 99, 38, 74, 67, 17, 84, 9, 32, 71, 23, 35, 59, 24, 42, 29, 13, 11, 26, 50, 39, 55], [41, 23, 19, 31, 92, 34, 20, 11, 72, 9, 73, 67, 62, 76, 54, 83, 45, 47, 96, 75, 29, 6, 26, 60, 22, 35, 87, 69, 63, 100, 90, 97, 37, 13, 2, 16, 38, 44, 48, 3], [11, 67, 13, 56, 5, 78, 39, 14, 65, 8, 48, 26, 19, 73, 17, 53, 45, 81, 41, 63, 2, 83, 61, 68, 47, 50, 38, 4, 43, 60, 86, 51, 24, 71, 77, 95, 89, 1, 57, 100, 98, 29], [25, 4, 90, 62, 43, 12, 40, 8, 73, 18, 75, 87, 5, 72, 69, 1, 93, 7, 84, 21, 95, 51, 30, 49, 15, 10, 2, 17, 28, 46, 14, 83, 24, 97, 76, 99, 32, 67], [20, 69, 71, 74, 62, 44, 78, 68, 49, 94, 96, 76, 65, 26, 85, 47, 14, 46, 18, 17, 84, 40, 9, 11, 97, 7, 58, 59, 66, 82, 31, 6, 24, 80, 23, 91, 87, 34, 41, 12, 35, 4, 53, 99], [65, 28, 57, 16, 15, 42, 100, 56, 87, 62, 96, 7, 90, 84, 69, 1, 36, 95, 13, 4, 25, 70, 31, 12, 22, 75, 73, 93, 3, 18, 92, 61, 39, 50, 6, 52, 27, 99, 67, 10, 19, 9, 33]]}, {"door": 5, "series": "Série 5", "monster": "Sibriex", "img": "sibriex.jpg", "nums": [[58, 67, 73, 98, 29, 50, 1, 81, 57, 28, 24, 39, 71, 11, 48, 64, 20, 74, 96, 53, 78, 32, 85, 15, 25, 44, 55, 40, 9, 47, 16, 92, 84, 36, 61, 94], [71, 61, 36, 53, 23, 43, 42, 48, 30, 35, 66, 39, 24, 27, 77, 6, 75, 83, 40, 86, 26, 69, 89, 100, 4, 13, 7, 3, 46, 82, 74, 2, 88, 10, 19, 79, 50, 9, 68, 32, 45, 18, 73, 14], [68, 57, 44, 24, 1, 12, 50, 35, 7, 62, 76, 17, 9, 63, 29, 92, 3, 16, 81, 28, 10, 47, 52, 34, 14, 31, 20, 53, 43, 21, 94, 32, 95, 88, 99, 84, 19, 56, 5, 37, 73, 13, 4, 25], [38, 22, 17, 27, 56, 66, 25, 4, 39, 44, 49, 79, 90, 83, 93, 41, 13, 69, 87, 3, 1, 80, 32, 51, 59, 43, 31, 23, 100, 8, 5, 36, 61, 64, 48, 7, 76, 91, 19, 68, 54, 35, 26, 75, 29], [99, 11, 31, 39, 13, 2, 84, 68, 34, 76, 92, 65, 9, 18, 48, 81, 4, 70, 8, 28, 14, 73, 15, 59, 94, 17, 22, 6, 21, 88, 42, 100, 64, 72, 36, 37, 46, 33, 67, 24, 49, 29, 95, 19, 25], [59, 34, 50, 47, 20, 63, 30, 1, 40, 38, 51, 94, 4, 67, 97, 42, 46, 87, 96, 65, 9, 71, 78, 11, 22, 61, 27, 56, 70, 82, 15, 6, 28, 16, 57, 13, 2, 86, 76, 75, 23, 91, 100, 81], [98, 92, 39, 20, 8, 75, 69, 74, 86, 32, 34, 65, 72, 80, 19, 48, 97, 16, 37, 3, 5, 85, 7, 93, 67, 40, 28, 12, 47, 24, 82, 52, 17, 10, 22, 78, 89, 58, 60, 45, 71, 43], [26, 25, 55, 2, 18, 36, 10, 3, 57, 87, 82, 28, 11, 79, 42, 92, 62, 23, 8, 48, 16, 61, 78, 13, 43, 30, 90, 40, 59, 65, 95, 49, 75, 45, 21, 66], [71, 15, 61, 6, 26, 4, 8, 66, 44, 32, 21, 41, 38, 76, 11, 69, 30, 9, 68, 35, 78, 52, 81, 27, 49, 17, 39, 1, 100, 12, 77, 2, 47, 85, 36, 80, 42, 46, 5, 84, 73, 14, 23, 74], [38, 8, 26, 100, 76, 51, 15, 6, 23, 94, 58, 40, 88, 99, 2, 55, 3, 81, 10, 11, 45, 1, 7, 18, 30, 68, 54, 60, 16, 27, 84, 33, 73, 95, 41, 20, 92, 12, 5, 22]]}, {"door": 6, "series": "Série 6", "monster": "Tarrasque", "img": "tarrasque.jpg", "nums": [[29, 90, 13, 23, 34, 45, 16, 54, 75, 22, 76, 59, 3, 19, 38, 71, 70, 14, 66, 44, 63, 26, 78, 42, 87, 68, 49, 17, 83, 85, 57, 65, 88, 32, 31, 50, 97, 98, 1, 47, 82], [25, 75, 16, 66, 34, 43, 19, 51, 94, 62, 87, 13, 80, 71, 78, 100, 48, 74, 67, 85, 45, 57, 28, 27, 33, 37, 30, 81, 84, 63, 46, 60, 92, 99, 40, 49, 59, 22, 17, 23, 95, 10, 42], [11, 55, 62, 99, 97, 36, 76, 26, 5, 9, 92, 4, 53, 40, 8, 73, 13, 21, 58, 44, 1, 95, 63, 47, 79, 24, 37, 94, 65, 50, 2, 70, 16, 89, 68, 15, 43, 18, 86, 66, 56, 34, 52], [61, 74, 65, 73, 62, 43, 24, 32, 30, 19, 91, 45, 70, 79, 17, 28, 35, 54, 82, 46, 38, 48, 51, 50, 33, 7, 71, 64, 42, 25, 6, 39, 85, 98, 83, 21, 18, 68, 100, 87, 22, 15, 12, 3], [91, 47, 6, 23, 41, 27, 16, 10, 21, 26, 20, 15, 18, 36, 53, 13, 58, 34, 87, 98, 37, 83, 100, 44, 74, 85, 3, 52, 12, 7, 82, 71, 40, 24, 31, 55, 29, 56, 14], [49, 13, 10, 67, 76, 83, 22, 35, 38, 39, 74, 86, 33, 89, 43, 28, 19, 63, 25, 36, 77, 30, 91, 26, 20, 16, 82, 66, 71, 59, 14, 32, 57, 72, 17, 50, 60, 69], [39, 2, 4, 37, 88, 92, 31, 97, 80, 20, 54, 85, 93, 15, 35, 32, 95, 48, 49, 5, 28, 66, 19, 98, 72, 73, 29, 17, 63, 87, 25, 60, 7, 40, 44, 46, 69, 53, 76, 75, 61, 81], [29, 64, 62, 89, 32, 45, 6, 44, 8, 51, 27, 91, 15, 65, 83, 3, 52, 94, 36, 18, 99, 61, 77, 72, 84, 73, 35, 86, 19, 70, 21, 14, 48, 93, 11, 42, 69, 1, 26, 47], [62, 8, 55, 25, 2, 6, 96, 34, 49, 90, 46, 4, 65, 30, 86, 41, 42, 37, 74, 29, 17, 76, 69, 80, 15, 63, 97, 13, 27, 35, 92, 22, 18, 94, 84, 68, 52, 9], [60, 5, 49, 57, 1, 74, 10, 85, 98, 56, 72, 41, 78, 51, 69, 52, 93, 43, 39, 86, 82, 6, 64, 21, 26, 96, 35, 94, 27, 14, 77, 81, 2, 65, 23, 47, 31, 89, 18]]}];
-const bgm = document.getElementById('bgm');
-const audioBtn = document.getElementById('audio-btn');
-bgm.volume = 0.35;
-let audioMuted = false;
+const L=15, S=4;
+const GRID=[4,5,4,4,5,5,2,2,5,4,5,2,5,4,3];
 
-function ensureAudioPlaying() {
-  if (audioMuted) return;
-  if (bgm.paused) {
-    bgm.play().then(() => {
-      audioBtn.textContent = '🔊 Musique';
-    }).catch(() => {});
+const GLYPHS={
+  8:'𓋹',
+  13:'𓈗',
+  14:'𓅃',
+  15:'𓇳'
+};
+
+const COL=['#e63946','#ffb703','#06d6a0','#3a86ff'];
+const gridEl=document.getElementById('grid');
+const bgm=document.getElementById('bgm');
+bgm.volume=0.25;
+let cellsByNum=[], timer=null;
+
+function pathFrom(s){
+  const p=[s];
+  while(true){
+    const cur=p[p.length-1];
+    const step=GRID[cur-1];
+    if(cur+step<=L){
+      p.push(cur+step);
+    }else{
+      break;
+    }
+  }
+  return p;
+}
+
+function buildBoard(){
+  gridEl.innerHTML='';
+  cellsByNum=new Array(L+1);
+  for(let r=0;r<3;r++){
+    for(let c=0;c<5;c++){
+      const n = r%2===0 ? (r*5 + c + 1) : (r*5 + (5 - c));
+      const v = GRID[n-1];
+      const cell = document.createElement('div');
+      cell.className = 'c' + (n<=S ? ' s' : '') + (GLYPHS[n] ? ' special' : '');
+
+      let arrow = '';
+      if(n===5 || n===10) arrow='↓';
+      else if(n===15) arrow='✦';
+      else arrow = (r%2===0) ? '→' : '←';
+
+      cell.innerHTML =
+        `<span class="num">${n}</span>` +
+        `<span class="val">${v}</span>` +
+        (GLYPHS[n] ? `<span class="glyph">${GLYPHS[n]}</span>` : '') +
+        `<span class="dir">${arrow}</span>`;
+
+      cell.rings=[];
+      cell.onclick=()=>run([n]);
+      gridEl.appendChild(cell);
+      cellsByNum[n]=cell;
+    }
   }
 }
 
-function toggleAudio(e) {
-  if (e) e.stopPropagation();
-  if (bgm.paused && !audioMuted) {
-    ensureAudioPlaying();
-    return;
+function clr(){
+  clearInterval(timer);
+  for(let n=1;n<=L;n++){
+    const c=cellsByNum[n];
+    if(!c)continue;
+    c.rings=[];
+    c.style.boxShadow='';
+    c.classList.remove('v','f');
   }
-  audioMuted = !audioMuted;
-  bgm.muted = audioMuted;
-  if (!audioMuted && bgm.paused) bgm.play().catch(() => {});
-  audioBtn.textContent = audioMuted ? '🔇 Muet' : '🔊 Musique';
 }
 
-audioBtn.addEventListener('click', toggleAudio);
-window.addEventListener('pointerdown', ensureAudioPlaying, { once: true });
-window.addEventListener('DOMContentLoaded', ensureAudioPlaying);
-window.addEventListener('load', ensureAudioPlaying);
+function run(starts){
+  const solo=starts.length===1;
+  clr();
+  const ps=starts.map(s=>pathFrom(s));
+  const end=ps[0][ps[0].length-1];
+  let k=0;
 
-const doorsScreen = document.getElementById('doors-screen');
-const doorsGrid = document.getElementById('doors-grid');
-const battleScreen = document.getElementById('battle-screen');
-const monsterImg = document.getElementById('monster-img');
-const monsterName = document.getElementById('monster-name');
-const attackLabel = document.getElementById('attack-label');
-const numbersDisplay = document.getElementById('numbers-display');
-const attackCounter = document.getElementById('attack-counter');
-const backBtn = document.getElementById('back-btn');
+  timer=setInterval(()=>{
+    let more=false;
+    ps.forEach((p,i)=>{
+      if(k<p.length){
+        more=true;
+        const c=cellsByNum[p[k]];
+        c.classList.add('v');
+        c.rings.push(starts.length>1 ? COL[i] : '#ffd166');
+        c.style.boxShadow=c.rings.map((r,j)=>`0 0 0 ${0.34*(j+1)}vw ${r}`).join(',');
+      }
+    });
+    k++;
+    if(!more){
+      clearInterval(timer);
+      cellsByNum[end].classList.add('f');
+    }
+  }, solo ? 680 : 520);
+}
 
-let currentSeries = null;
-let currentAttack = 0;
+function toggleMusic(){
+  if(bgm.paused){
+    bgm.play().catch(()=>{});
+  }else{
+    bgm.pause();
+  }
+}
 
-// Génération des 6 portes (sans révéler le nom du monstre avant ouverture)
-SERIES.forEach((s, idx) => {
-  const btn = document.createElement('button');
-  btn.className = 'door-btn';
-  btn.innerHTML = `
-    <span class="door-num">Porte ${s.door}</span>
-  `;
-  btn.onclick = () => openDoor(idx);
-  doorsGrid.appendChild(btn);
+const act={
+  all:()=>run([1,2,3,4]),
+  music:toggleMusic,
+  clr:()=>clr(),
+  fs:()=>{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(()=>{});
+  },
+  hide:()=>document.body.classList.toggle('show-ctl')
+};
+
+document.getElementById('ctl').onclick=e=>{
+  const a=e.target.dataset&&e.target.dataset.a;
+  if(a&&act[a])act[a]();
+};
+
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k===' '||k==='enter'){e.preventDefault();act.all()}
+  else if(k==='m')act.music();
+  else if(k==='h')act.hide();
+  else if(k==='escape')act.clr();
+  else if(k==='f')act.fs();
 });
 
-function openDoor(idx) {
-  ensureAudioPlaying();
-  currentSeries = SERIES[idx];
-  currentAttack = 0;
-  monsterImg.style.display = 'block';
-  monsterImg.onerror = () => { monsterImg.style.display = 'none'; };
-  monsterImg.src = currentSeries.img;
-  monsterName.textContent = currentSeries.monster;
-  doorsScreen.style.display = 'none';
-  battleScreen.classList.remove('final-stage', 'pause-stage');
-  battleScreen.classList.add('active');
-  renderAttack();
-  try {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-  } catch (e) {}
-}
+buildBoard();
+</script></body></html>
 
-function closeDoor() {
-  battleScreen.classList.remove('active', 'final-stage', 'pause-stage');
-  doorsScreen.style.display = 'flex';
-  currentSeries = null;
-}
-
-function renderAttack() {
-  if (!currentSeries) return;
-  const total = currentSeries.nums.length; // 10
-  const finalStageIndex = total * 2 +1 ; 
-
-  battleScreen.classList.remove('final-stage', 'pause-stage');
-
-  if (currentAttack === finalStageIndex) {
-    battleScreen.classList.add('final-stage');
-    attackLabel.textContent = 'Coup final';
-    numbersDisplay.textContent = '';
-    numbersDisplay.style.display = 'none';
-  } else if (currentAttack === 0){	
-	battleScreen.classList.add('final-stage');
-    attackLabel.textContent = '';
-    numbersDisplay.textContent = '';
-    numbersDisplay.style.display = 'none';
-  }else if (currentAttack % 2 === 0) {
-    battleScreen.classList.add('pause-stage');
-    attackLabel.textContent = '';
-    numbersDisplay.textContent = '';
-    numbersDisplay.style.display = 'none';
-  } else {
-    const atkIdx = (currentAttack-1) / 2;
-    attackLabel.textContent = `Attaque ${atkIdx + 1}`;
-    numbersDisplay.style.display = 'block';
-    numbersDisplay.textContent = currentSeries.nums[atkIdx].join(' · ');
-  }
-}
-
-function stepAttack(delta) {
-  if (!currentSeries) return;
-  const stages = currentSeries.nums.length * 2+2;
-  currentAttack = (currentAttack + delta + stages) % stages;
-  renderAttack();
-}
-battleScreen.addEventListener('click', (e) => {
-  if (e.target === backBtn) return;
-  stepAttack(1);
-});
-
-backBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  closeDoor();
-});
-
-window.addEventListener('keydown', (e) => {
-  const k = e.key;
-  if (k === 'm' || k === 'M') {
-    toggleAudio();
-    return;
-  }
-  if (k === 'f' || k === 'F') {
-    try {
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    } catch (err) {}
-    return;
-  }
-  if (!currentSeries) return;
-  if (k === 'ArrowRight' || k === ' ' || k === 'ArrowDown') {
-    e.preventDefault();
-    stepAttack(1);
-  } else if (k === 'ArrowLeft' || k === 'ArrowUp') {
-    e.preventDefault();
-    stepAttack(-1);
-  } else if (k === 'Escape' || k === 'Backspace') {
-    e.preventDefault();
-    closeDoor();
-  }
-});
-</script>
-</body>
-</html>
